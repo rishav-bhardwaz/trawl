@@ -1,0 +1,72 @@
+[project]
+name = "trawl"
+version = "0.1.0"
+description = "Plugin-based, incremental job scraper for AWS Lambda + SQS that publishes through strata data contracts."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Rishav Bhardwaz" }]
+dependencies = [
+    "strata[s3]",
+    "httpx>=0.27",
+    "selectolax>=0.3.21",
+    "pyyaml>=6",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.47"]
+
+[project.scripts]
+trawl = "trawl.cli:run"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "respx>=0.21",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-PyYAML",
+    "strata[duckdb]",
+]
+
+[tool.uv.sources]
+strata = { git = "https://github.com/rishav-bhardwaz/strata", tag = "v0.1.0" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trawl"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "PT", "C4", "ASYNC"]
+ignore = ["RUF012", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PT012"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore.*", "selectolax.*", "playwright.*"]
+ignore_missing_imports = true
