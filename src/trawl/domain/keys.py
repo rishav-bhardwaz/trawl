@@ -13,10 +13,30 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 TRACKING_PARAMS = frozenset(
     {
-        "gclid", "fbclid", "msclkid", "mc_cid", "mc_eid", "igshid",
-        "ref", "refid", "ref_id", "referrer", "trk", "trkinfo", "trackingid",
-        "src", "source", "lever-source", "lever-origin", "gh_src", "utm",
-        "position", "pagenum", "originalsubdomain", "currentjobid", "eid",
+        "gclid",
+        "fbclid",
+        "msclkid",
+        "mc_cid",
+        "mc_eid",
+        "igshid",
+        "ref",
+        "refid",
+        "ref_id",
+        "referrer",
+        "trk",
+        "trkinfo",
+        "trackingid",
+        "src",
+        "source",
+        "lever-source",
+        "lever-origin",
+        "gh_src",
+        "utm",
+        "position",
+        "pagenum",
+        "originalsubdomain",
+        "currentjobid",
+        "eid",
     }
 )
 DEFAULT_PORTS = {"http": 80, "https": 443}
@@ -39,5 +59,9 @@ def canonical_url(url: str) -> str:
 
 
 def job_key(source: str, external_id: str | None, url: str) -> str:
-    identity = f"id:{external_id.strip()}" if external_id and external_id.strip() else f"url:{canonical_url(url)}"
+    identity = (
+        f"id:{external_id.strip()}"
+        if external_id and external_id.strip()
+        else f"url:{canonical_url(url)}"
+    )
     return hashlib.sha256(f"{source}|{identity}".encode()).hexdigest()
