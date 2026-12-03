@@ -44,7 +44,14 @@ def test_default_currency_applies_only_when_none_is_printed():
 
 @pytest.mark.parametrize(
     ("raw", "period"),
-    [("YEAR", "year"), ("per_month", "month"), ("Hourly", "hour"), ("annual", "year"), ("fortnight", None), (None, None)],
+    [
+        ("YEAR", "year"),
+        ("per_month", "month"),
+        ("Hourly", "hour"),
+        ("annual", "year"),
+        ("fortnight", None),
+        (None, None),
+    ],
 )
 def test_normalize_period(raw, period):
     assert normalize_period(raw) == period

@@ -33,20 +33,36 @@ _PERIODS: tuple[tuple[re.Pattern[str], SalaryPeriod], ...] = (
     (re.compile(r"per\s*day|a\s*day|/\s*day\b|daily"), "day"),
     (re.compile(r"per\s*week|a\s*week|/\s*w(ee)?k\b|weekly"), "week"),
     (re.compile(r"per\s*month|a\s*month|/\s*mo(nth)?\b|\bp\.?\s?m\.?(?=\s|$)|monthly"), "month"),
-    (re.compile(r"per\s*annum|per\s*year|a\s*year|/\s*y(ea)?r\b|\bp\.?\s?a\.?(?=\s|$)|annual|\blpa\b|\bctc\b"), "year"),
+    (
+        re.compile(
+            r"per\s*annum|per\s*year|a\s*year|/\s*y(ea)?r\b|\bp\.?\s?a\.?(?=\s|$)|annual|\blpa\b|\bctc\b"
+        ),
+        "year",
+    ),
 )
 _MULTIPLIERS = {
     "k": 1e3,
-    "l": 1e5, "lac": 1e5, "lacs": 1e5, "lakh": 1e5, "lakhs": 1e5, "lpa": 1e5,
-    "cr": 1e7, "crore": 1e7, "crores": 1e7,
-    "m": 1e6, "mn": 1e6, "million": 1e6,
+    "l": 1e5,
+    "lac": 1e5,
+    "lacs": 1e5,
+    "lakh": 1e5,
+    "lakhs": 1e5,
+    "lpa": 1e5,
+    "cr": 1e7,
+    "crore": 1e7,
+    "crores": 1e7,
+    "m": 1e6,
+    "mn": 1e6,
+    "million": 1e6,
 }
 _INDIAN_UNITS = {"l", "lac", "lacs", "lakh", "lakhs", "lpa", "cr", "crore", "crores"}
 _AMOUNT = re.compile(
     r"(?<![\w.])(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s*"
     r"(k|lakhs?|lacs?|lpa|l|crores?|cr|million|mn|m)?(?![a-z])"
 )
-_UNDISCLOSED = re.compile(r"not\s*disclosed|undisclosed|competitive|negotiable|as\s*per\s*industry|best\s*in\s*industry")
+_UNDISCLOSED = re.compile(
+    r"not\s*disclosed|undisclosed|competitive|negotiable|as\s*per\s*industry|best\s*in\s*industry"
+)
 _UP_TO = re.compile(r"\bup\s*to\b|\bupto\b|\bmax(imum)?\b")
 _FROM = re.compile(r"\bfrom\b|\bmin(imum)?\b|\bstarting\b|\+\s*$")
 
@@ -66,12 +82,17 @@ def parse_salary(text: str | None, default_currency: str | None = None) -> Salar
     amounts = amounts[:2]
     units = [unit for _, unit in amounts if unit]
     shared = units[-1] if units else None
-    values = [value * _MULTIPLIERS[unit or shared] if (unit or shared) else value for value, unit in amounts]
+    values = [
+        value * _MULTIPLIERS[unit or shared] if (unit or shared) else value
+        for value, unit in amounts
+    ]
 
     currency = next((code for pattern, code in _CURRENCIES if pattern.search(lowered)), None)
     indian = shared in _INDIAN_UNITS
     currency = currency or ("INR" if indian else default_currency)
-    period: SalaryPeriod | None = next((p for pattern, p in _PERIODS if pattern.search(lowered)), None)
+    period: SalaryPeriod | None = next(
+        (p for pattern, p in _PERIODS if pattern.search(lowered)), None
+    )
     if period is None and indian:
         period = "year"
 
@@ -92,8 +113,15 @@ def normalize_period(value: str | None) -> SalaryPeriod | None:
     if not value:
         return None
     squashed = re.sub(r"[^a-z]", "", value.lower())
-    aliases = {"annual": "year", "annually": "year", "yearly": "year", "monthly": "month",
-               "weekly": "week", "daily": "day", "hourly": "hour"}
+    aliases = {
+        "annual": "year",
+        "annually": "year",
+        "yearly": "year",
+        "monthly": "month",
+        "weekly": "week",
+        "daily": "day",
+        "hourly": "hour",
+    }
     for period in get_args(SalaryPeriod):
         if squashed in (period, f"per{period}", f"a{period}"):
             return period  # type: ignore[no-any-return]
