@@ -31,7 +31,7 @@ def test_retry_after_wins_but_is_capped():
 
 @pytest.mark.parametrize(
     ("header", "expected"),
-    [("7", 7.0), ("Wed, 02 Dec 2026 10:00:30 GMT", 30.0), ("soon", None), (None, None)],
+    [("7", 7.0), ("1.5", 1.5), ("-3", None), ("Wed, 02 Dec 2026 10:00:30 GMT", 30.0), ("soon", None), (None, None)],
 )
 def test_parse_retry_after(header, expected):
     now = dt.datetime(2026, 12, 2, 10, 0, 0, tzinfo=dt.UTC)
