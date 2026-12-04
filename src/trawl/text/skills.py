@@ -38,9 +38,13 @@ class SkillMatcher:
     def __init__(self, vocabulary: Mapping[str, Iterable[str]] = DEFAULT_VOCABULARY) -> None:
         self._patterns: list[tuple[str, re.Pattern[str]]] = []
         for skill, phrases in vocabulary.items():
-            alternatives = sorted({p.strip().lower() for p in [skill, *phrases] if p.strip()}, key=len, reverse=True)
+            alternatives = sorted(
+                {p.strip().lower() for p in [skill, *phrases] if p.strip()}, key=len, reverse=True
+            )
             body = "|".join(re.escape(a).replace(r"\ ", r"[\s-]+") for a in alternatives)
-            self._patterns.append((skill, re.compile(rf"(?<![\w/]){'(?:' + body + ')'}(?![\w/])", re.I)))
+            self._patterns.append(
+                (skill, re.compile(rf"(?<![\w/]){'(?:' + body + ')'}(?![\w/])", re.I))
+            )
 
     def __call__(self, *texts: str | None) -> tuple[str, ...]:
         joined = "\n".join(t for t in texts if t)

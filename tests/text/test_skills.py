@@ -3,7 +3,9 @@ from trawl.text.skills import SkillMatcher
 
 def test_default_vocabulary():
     match = SkillMatcher()
-    found = match("Site Engineer", "Proficient in Auto-CAD, Primavera and MS Excel. QA/QC experience.")
+    found = match(
+        "Site Engineer", "Proficient in Auto-CAD, Primavera and MS Excel. QA/QC experience."
+    )
     assert found == ("AutoCAD", "Primavera P6", "QA/QC", "Excel")
 
 
