@@ -1,0 +1,24 @@
+[
+  {
+    "id": "5f1c2a3b-0000-4a5b-9c8d-111111111111",
+    "text": "Quantity Surveyor",
+    "hostedUrl": "https://jobs.lever.co/larsenbuild/5f1c2a3b-0000-4a5b-9c8d-111111111111",
+    "applyUrl": "https://jobs.lever.co/larsenbuild/5f1c2a3b-0000-4a5b-9c8d-111111111111/apply",
+    "createdAt": 1764633600000,
+    "country": "IN",
+    "workplaceType": "onsite",
+    "categories": {"commitment": "Full-time", "location": "Hyderabad, Telangana", "team": "Commercial", "allLocations": ["Hyderabad, Telangana", "Chennai, Tamil Nadu"]},
+    "descriptionPlain": "Prepare BOQs and certify RA bills.",
+    "lists": [{"text": "What you bring", "content": "<li>4-7 years</li><li>CostX</li>"}],
+    "additionalPlain": "Site allowance applicable.",
+    "salaryRange": {"min": 900000, "max": 1400000, "currency": "INR", "interval": "per-year-salary"}
+  },
+  {
+    "id": "5f1c2a3b-0000-4a5b-9c8d-222222222222",
+    "text": "Remote Estimation Engineer",
+    "hostedUrl": "https://jobs.lever.co/larsenbuild/5f1c2a3b-0000-4a5b-9c8d-222222222222",
+    "createdAt": 1764720000000,
+    "categories": {"commitment": "Contract", "location": "Remote"},
+    "description": "<p>Estimate <b>MEP</b> packages.</p>"
+  }
+]
