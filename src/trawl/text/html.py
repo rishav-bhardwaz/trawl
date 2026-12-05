@@ -14,7 +14,7 @@ import re
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 _ESCAPED_TAG = re.compile(r"&(?:amp;)*lt;\s*/?\s*[a-zA-Z][a-zA-Z0-9]*")
-_BLOCK_END = re.compile(r"</\s*(p|div|h[1-6]|ul|ol|li|tr|section|article|blockquote|pre)\s*>", re.I)
+_BLOCK_END = re.compile(r"</\s*(p|div|h[1-6]|ul|ol|tr|section|article|blockquote|pre)\s*>", re.I)
 _BREAK = re.compile(r"<\s*br\s*/?\s*>", re.I)
 _LIST_ITEM = re.compile(r"<\s*li\b[^>]*>", re.I)
 _SPACES = re.compile(r"[ \t ​]+")

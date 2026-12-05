@@ -32,3 +32,7 @@ def test_empty_inputs(value):
 def test_clean_inline():
     assert clean_inline("  Site&nbsp;Engineer \n (Civil) ") == "Site Engineer (Civil)"
     assert clean_inline("   ") is None
+
+
+def test_list_items_are_not_separated_by_blank_lines():
+    assert html_to_text("<ul><li>a</li><li>b</li></ul>") == "- a\n- b"
