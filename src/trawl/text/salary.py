@@ -16,7 +16,6 @@ A multiplier printed once applies to the whole range ("6-9 Lacs").
 from __future__ import annotations
 
 import re
-from typing import get_args
 
 from trawl.domain.listing import NO_SALARY, Salary, SalaryPeriod
 
@@ -109,21 +108,20 @@ def parse_salary(text: str | None, default_currency: str | None = None) -> Salar
 
 
 def normalize_period(value: str | None) -> SalaryPeriod | None:
-    """ATS enums ("YEAR", "per_month", "Hourly") to a contract period."""
+    """ATS enums ("YEAR", "per_month", "per-year-salary", "1 YEAR", "Hourly") to a contract period."""
     if not value:
         return None
-    squashed = re.sub(r"[^a-z]", "", value.lower())
-    aliases = {
-        "annual": "year",
-        "annually": "year",
-        "yearly": "year",
-        "monthly": "month",
-        "weekly": "week",
-        "daily": "day",
-        "hourly": "hour",
-    }
-    for period in get_args(SalaryPeriod):
-        if squashed in (period, f"per{period}", f"a{period}"):
-            return period  # type: ignore[no-any-return]
-    found = aliases.get(squashed)
-    return found  # type: ignore[return-value]
+    lowered = value.lower()
+    for word, period in (
+        ("hour", "hour"),
+        ("day", "day"),
+        ("daily", "day"),
+        ("week", "week"),
+        ("month", "month"),
+        ("year", "year"),
+        ("annual", "year"),
+        ("annum", "year"),
+    ):
+        if word in lowered:
+            return period  # type: ignore[return-value]
+    return None

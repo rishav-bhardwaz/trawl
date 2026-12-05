@@ -35,7 +35,7 @@ async def test_postings(ctx):
         900000,
         1400000,
         "INR",
-        None,
+        "year",
     )
     assert (
         qs.description
