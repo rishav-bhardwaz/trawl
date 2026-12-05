@@ -1,0 +1,29 @@
+{
+  "jobs": [
+    {
+      "id": 4012345,
+      "title": "Senior Planning Engineer",
+      "absolute_url": "https://boards.greenhouse.io/acmeinfra/jobs/4012345",
+      "location": {"name": "Pune, Maharashtra, India"},
+      "updated_at": "2026-12-01T09:12:00-05:00",
+      "first_published": "2026-11-28T11:00:00-05:00",
+      "requisition_id": "PE-114",
+      "content": "&lt;p&gt;Own the &lt;strong&gt;Primavera P6&lt;/strong&gt; schedule for a metro package.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;6+ years&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [{"id": 1, "name": "Projects"}],
+      "offices": [{"id": 9, "name": "Pune", "location": "Pune, Maharashtra, India"}],
+      "metadata": [{"id": 3, "name": "Employment Type", "value": "Full-time"}]
+    },
+    {
+      "id": 4012399,
+      "title": "BIM Coordinator (Hybrid)",
+      "absolute_url": "https://boards.greenhouse.io/acmeinfra/jobs/4012399",
+      "location": {"name": ""},
+      "updated_at": "2026-12-03T10:00:00Z",
+      "content": "",
+      "departments": [],
+      "offices": [{"id": 10, "name": "Mumbai", "location": "Mumbai, Maharashtra, India"}],
+      "metadata": null
+    }
+  ],
+  "meta": {"total": 2}
+}
