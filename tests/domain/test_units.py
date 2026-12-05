@@ -31,16 +31,17 @@ def test_message_round_trip():
 
 
 @pytest.mark.parametrize(
-    "mutate",
+    "case",
     [
-        lambda m: m.update(v=2),
-        lambda m: m.pop("run_id"),
-        lambda m: m.update(unit_id="forged"),
-        lambda m: m.update(kind="crawl"),
+        (lambda m: m.update(v=2), "unsupported"),
+        (lambda m: m.pop("run_id"), "missing run_id"),
+        (lambda m: m.update(unit_id="forged"), "does not match"),
+        (lambda m: m.update(kind="crawl"), "crawl"),
     ],
 )
-def test_bad_messages_are_rejected(mutate):
+def test_bad_messages_are_rejected(case):
+    mutate, error = case
     message = json.loads(WorkUnit.search("r", "linkedin", "x").to_message())
     mutate(message)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=error):
         WorkUnit.from_message(json.dumps(message))

@@ -6,7 +6,7 @@ import re
 
 Range = tuple[float | None, float | None]
 
-_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)\s*\+?\s*(?:yrs?|years?)")
+_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(\d+(?:\.\d+)?)\s*\+?\s*(?:yrs?|years?)")
 _PLUS = re.compile(
     r"(\d+(?:\.\d+)?)\s*\+\s*(?:yrs?|years?)|(?:minimum|min\.?|at\s*least)\s*(?:of\s*)?(\d+(?:\.\d+)?)\s*(?:yrs?|years?)"
 )
