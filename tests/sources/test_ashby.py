@@ -29,7 +29,7 @@ async def test_board(ctx):
         2600000,
         "year",
     )
-    assert analyst.salary.text == "₹18L – ₹26L"
+    assert analyst.salary.text == "\u20b918L \u2013 \u20b926L"
     assert analyst.posted_at == dt.date(2026, 12, 2)
 
     assert intern.work_mode == "remote"

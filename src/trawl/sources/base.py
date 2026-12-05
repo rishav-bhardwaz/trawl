@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import datetime as dt
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
@@ -50,6 +50,8 @@ class SourceContext:
     pages: PageLoader
     today: dt.date
     settings: Mapping[str, Any] = field(default_factory=dict)
+    route: Callable[[str], str | None] = field(default=lambda url: None)
+    """Which source handles a board URL, if any - lets a page delegate to an embedded ATS."""
 
     def setting(self, name: str, default: Any = None) -> Any:
         return self.settings.get(name, default)

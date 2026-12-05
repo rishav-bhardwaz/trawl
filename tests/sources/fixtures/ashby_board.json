@@ -19,7 +19,7 @@
       "applyUrl": "https://jobs.ashbyhq.com/godrejworks/8a1d7c2e-aaaa-4bbb-8ccc-000000000001/application",
       "address": {"postalAddress": {"addressCountry": "IN", "addressLocality": "Bengaluru"}},
       "compensation": {
-        "compensationTierSummary": "₹18L – ₹26L",
+        "compensationTierSummary": "\u20b918L \u2013 \u20b926L",
         "summaryComponents": [
           {"compensationType": "Salary", "interval": "1 YEAR", "currencyCode": "INR", "minValue": 1800000, "maxValue": 2600000},
           {"compensationType": "EquityPercentage", "interval": "NONE", "minValue": 0.01, "maxValue": 0.02}
