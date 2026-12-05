@@ -138,8 +138,6 @@ class Workday(Source):
             (payload.get("hiringOrganization") or {}).get("name")
         )
         return listing.with_detail(
-            external_id=listing.external_id
-            or (f"{info.get('jobReqId')}" if info.get("jobReqId") else None),
             description=html_to_text(info.get("jobDescription")),
             locations=locations or listing.locations,
             company=company,

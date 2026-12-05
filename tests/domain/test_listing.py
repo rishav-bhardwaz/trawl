@@ -24,3 +24,11 @@ def test_needs_detail_only_when_detail_is_possible_and_missing():
 def test_salary_emptiness():
     assert Salary().empty
     assert not Salary(text="Not disclosed").empty
+
+
+def test_detail_cannot_change_identity():
+    import pytest
+
+    card = Listing(source="x", family=Family.ATS, url="u", title="t", detail_ref="d")
+    with pytest.raises(ValueError, match="identity"):
+        card.with_detail(external_id="other")

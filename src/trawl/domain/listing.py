@@ -68,4 +68,8 @@ class Listing:
         return self.description is None and self.detail_ref is not None
 
     def with_detail(self, **changes: Any) -> Self:
+        """The same listing, enriched. Identity fields are frozen: the key was decided by the card."""
+        frozen = {"source", "external_id", "url"} & changes.keys()
+        if frozen:
+            raise ValueError(f"detail enrichment may not change identity fields: {sorted(frozen)}")
         return replace(self, detail_ref=None, **changes)
