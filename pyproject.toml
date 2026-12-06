@@ -20,6 +20,20 @@ browser = ["playwright>=1.47"]
 [project.scripts]
 trawl = "trawl.cli:run"
 
+# Built-in sources are registered exactly like third-party plugins.
+[project.entry-points."trawl.sources"]
+ashby = "trawl.sources.ashby:Ashby"
+careers = "trawl.sources.careers:Careers"
+greenhouse = "trawl.sources.greenhouse:Greenhouse"
+indeed = "trawl.sources.indeed:Indeed"
+lever = "trawl.sources.lever:Lever"
+linkedin = "trawl.sources.linkedin:LinkedIn"
+naukri = "trawl.sources.naukri:Naukri"
+recruitee = "trawl.sources.recruitee:Recruitee"
+smartrecruiters = "trawl.sources.smartrecruiters:SmartRecruiters"
+workable = "trawl.sources.workable:Workable"
+workday = "trawl.sources.workday:Workday"
+
 [dependency-groups]
 dev = [
     "pytest>=8",

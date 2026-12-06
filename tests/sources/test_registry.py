@@ -38,3 +38,34 @@ def test_duplicate_and_unknown_names():
 
 def test_iteration_is_sorted():
     assert [s.name for s in SourceRegistry([Fake("b"), Fake("a")])] == ["a", "b"]
+
+
+BOARDS = {
+    "https://boards.greenhouse.io/acmeinfra": "greenhouse",
+    "https://jobs.lever.co/larsenbuild": "lever",
+    "https://jobs.ashbyhq.com/godrejworks": "ashby",
+    "https://shapoorji.wd3.myworkdayjobs.com/en-US/Careers": "workday",
+    "https://jobs.smartrecruiters.com/TataProjects": "smartrecruiters",
+    "https://apply.workable.com/acme-infra/": "workable",
+    "https://acmeinfra.recruitee.com/": "recruitee",
+    "https://www.example.com/careers": "careers",
+}
+
+
+def test_builtin_sources_are_discovered_through_entry_points():
+    registry = SourceRegistry.discover()
+    assert {s.name for s in registry} == {
+        "ashby",
+        "careers",
+        "greenhouse",
+        "indeed",
+        "lever",
+        "linkedin",
+        "naukri",
+        "recruitee",
+        "smartrecruiters",
+        "workable",
+        "workday",
+    }
+    for url, name in BOARDS.items():
+        assert registry.for_board(url).name == name, url
