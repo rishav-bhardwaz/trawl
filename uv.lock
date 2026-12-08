@@ -930,6 +930,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
+    { name = "pydantic" },
     { name = "pyyaml" },
     { name = "selectolax" },
     { name = "strata", extra = ["s3"] },
@@ -956,6 +957,7 @@ dev = [
 requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "playwright", marker = "extra == 'browser'", specifier = ">=1.47" },
+    { name = "pydantic", specifier = ">=2.8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "selectolax", specifier = ">=1.0" },
     { name = "strata", extras = ["s3"], git = "https://github.com/rishav-bhardwaz/strata?tag=v0.1.0" },
