@@ -33,7 +33,8 @@ async def test_mosaic_cards_through_the_browser(ctx):
     ctx.pages = PageLoader(ctx.fetcher, browser)
     page = await Indeed().page(UNIT, None, ctx)
 
-    assert "sort=date" in browser.urls[0] and "fromage=7" in browser.urls[0]
+    assert "sort=date" in browser.urls[0]
+    assert "fromage=7" in browser.urls[0]
     site, billing = page.listings
     assert page.next_cursor == "10"
     assert site.url == "https://in.indeed.com/viewjob?jk=a1b2c3d4e5f60001"

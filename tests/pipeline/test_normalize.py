@@ -11,17 +11,17 @@ SEARCH = WorkUnit.search("run-1", "naukri", "site engineer", "Pune")
 
 
 def listing(**overrides):
-    base = dict(
-        source="naukri",
-        family=Family.BOARD,
-        url="https://www.naukri.com/job-listings-x-123?src=jobsearchDesk&utm_source=x",
-        title="  Site Engineer - Hybrid ",
-        external_id="123",
-        company="Acme Infra",
-        locations=("Pune, Maharashtra", "Pune, Maharashtra", " "),
-        description="Need 3-5 years in RCC. AutoCAD and MS Excel a must.",
-        salary=Salary(min=900000, max=600000, currency="inr", period="year"),
-    )
+    base = {
+        "source": "naukri",
+        "family": Family.BOARD,
+        "url": "https://www.naukri.com/job-listings-x-123?src=jobsearchDesk&utm_source=x",
+        "title": "  Site Engineer - Hybrid ",
+        "external_id": "123",
+        "company": "Acme Infra",
+        "locations": ("Pune, Maharashtra", "Pune, Maharashtra", " "),
+        "description": "Need 3-5 years in RCC. AutoCAD and MS Excel a must.",
+        "salary": Salary(min=900000, max=600000, currency="inr", period="year"),
+    }
     base.update(overrides)
     return Listing(**base)
 
