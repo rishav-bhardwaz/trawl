@@ -3,7 +3,7 @@ import datetime as dt
 import pytest
 from strata.sdk import MemorySink, Producer, Publisher
 
-from trawl.domain.listing import Family, Listing
+from trawl.domain.listing import Family, Listing, Salary
 from trawl.domain.outcome import UnitReport
 from trawl.domain.units import WorkUnit
 from trawl.pipeline.executor import UnitResult
@@ -73,7 +73,7 @@ def test_republishing_is_content_identical(sink, publisher):
 
 
 def test_rejections_are_reported_in_the_outcome(sink, publisher):
-    bad = listing(2, salary=__import__("trawl.domain.listing", fromlist=["Salary"]).Salary(min=-5))
+    bad = listing(2, salary=Salary(min=-5))
     published = publisher.publish(result([listing(1), bad]), at=AT)
     assert published.postings.rejected == 1
     assert published.published_keys == (listing(1).job_key,)

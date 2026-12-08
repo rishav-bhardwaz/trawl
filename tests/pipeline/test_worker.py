@@ -7,7 +7,9 @@ from strata.storage.local import LocalStorage
 
 from tests.sources.conftest import fixture_json
 from trawl.config import Config
+from trawl.domain.keys import job_key
 from trawl.domain.units import WorkUnit
+from trawl.pipeline.deadline import Deadline
 from trawl.pipeline.worker import Worker
 
 NOW = dt.datetime(2026, 12, 5, 8, tzinfo=dt.UTC)
@@ -41,7 +43,7 @@ async def test_units_run_concurrently_and_known_keys_carry_over(tmp_path):
 
         again = await w.run_unit(
             WorkUnit.board("run-2", "greenhouse", gh.param("url"), "Acme Infra"),
-            deadline=__import__("trawl.pipeline.deadline", fromlist=["Deadline"]).Deadline.never(),
+            deadline=Deadline.never(),
         )
         assert (again.result.report.new, again.result.report.known) == (0, 2)
         assert len(sink.records("jobs.sighting@v1")) == 2
@@ -53,12 +55,10 @@ async def test_units_run_concurrently_and_known_keys_carry_over(tmp_path):
 async def test_warehouse_index_is_used(tmp_path):
     respx.get(GH).respond(200, json=fixture_json("greenhouse_jobs.json"))
     storage = LocalStorage(tmp_path)
-    known = [l["id"] for l in fixture_json("greenhouse_jobs.json")["jobs"]][:1]
-    from trawl.domain.keys import job_key
-
+    first_id = fixture_json("greenhouse_jobs.json")["jobs"][0]["id"]
     storage.put(
         KeyIndex.object_key(JobPostingV1),
-        KeyIndex.from_keys([job_key("greenhouse", str(known[0]), "")]).dumps(),
+        KeyIndex.from_keys([job_key("greenhouse", str(first_id), "")]).dumps(),
     )
     sink = MemorySink()
     w = worker(tmp_path, sink)
