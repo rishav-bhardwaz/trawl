@@ -19,7 +19,7 @@ dependencies = [
 browser = ["playwright>=1.47"]
 
 [project.scripts]
-trawl = "trawl.cli:run"
+trawl = "trawl.cli:run_cli"
 
 # Built-in sources are registered exactly like third-party plugins.
 [project.entry-points."trawl.sources"]

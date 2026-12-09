@@ -1,0 +1,154 @@
+"""The `trawl` command."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+from pathlib import Path
+from typing import Annotated
+
+import typer
+from strata.errors import StorageError
+from strata.sdk import MemorySink
+
+from trawl.config import Config
+from trawl.domain.units import WorkUnit
+from trawl.errors import TrawlError
+from trawl.pipeline.planner import new_run_id, plan
+from trawl.pipeline.worker import Worker
+from trawl.sources.registry import default_registry
+
+app = typer.Typer(
+    no_args_is_help=True,
+    add_completion=False,
+    help="Incremental, plugin-based job scraping into strata.",
+)
+ConfigOption = Annotated[
+    Path, typer.Option("--config", "-c", envvar="TRAWL_CONFIG", help="trawl.yaml")
+]
+
+
+@app.callback()
+def _main(verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False) -> None:
+    logging.basicConfig(
+        level=logging.INFO if verbose else logging.WARNING,
+        format="%(levelname)s %(name)s: %(message)s",
+    )
+
+
+@app.command()
+def sources() -> None:
+    """List installed source plugins."""
+    for source in default_registry():
+        kinds = ",".join(sorted(k.value for k in source.kinds))
+        typer.echo(
+            f"{source.name:<16} {source.family.value:<6} {kinds:<14} {'newest-first' if source.ordered_by_recency else ''}"
+        )
+
+
+@app.command()
+def detect(url: str) -> None:
+    """Which source would handle a board URL."""
+    typer.echo(default_registry().for_board(url).name)
+
+
+@app.command("plan")
+def plan_cmd(config: ConfigOption = Path("trawl.yaml")) -> None:
+    """Print the work units a run would contain."""
+    for unit in plan(Config.load(config), default_registry(), new_run_id()):
+        typer.echo(f"{unit.unit_id}  {unit.label}")
+
+
+def _print_runs(runs: list) -> None:  # type: ignore[type-arg]
+    for run in runs:
+        report = run.result.report if run.result else None
+        detail = (
+            f"found={report.found} new={report.new} known={report.known} details={report.details_fetched} "
+            f"requests={report.requests} stop={report.stop_reason.value if report.stop_reason else '-'}"
+            if report
+            else ""
+        )
+        reason = (report.blocked_reason or report.error_text or "") if report else run.error or ""
+        typer.echo(f"{run.status:<11} {run.unit.label:<60} {detail} {reason}".rstrip())
+
+
+@app.command()
+def run(
+    config: ConfigOption = Path("trawl.yaml"),
+    source: Annotated[
+        list[str] | None, typer.Option("--source", "-s", help="Only these sources")
+    ] = None,
+    landing: Annotated[
+        str | None, typer.Option(envvar="TRAWL_LANDING_URI", help="Override the landing zone")
+    ] = None,
+) -> None:
+    """Plan and run every unit locally, publishing to the landing zone."""
+    cfg = Config.load(config)
+    if landing:
+        cfg = cfg.model_copy(update={"landing": landing})
+    units = plan(cfg, default_registry(), new_run_id())
+    if source:
+        units = [u for u in units if u.source in set(source)]
+
+    async def go() -> list:  # type: ignore[type-arg]
+        worker = Worker(cfg)
+        try:
+            return await worker.run_units(units)
+        finally:
+            await worker.aclose()
+
+    runs = asyncio.run(go())
+    _print_runs(runs)
+    if any(not r.delivered for r in runs):
+        raise typer.Exit(1)
+
+
+@app.command("try")
+def try_cmd(
+    source: str,
+    target: Annotated[str, typer.Argument(help="Search term, or board URL")],
+    location: Annotated[str | None, typer.Option("--location", "-l")] = None,
+    limit: Annotated[int, typer.Option(help="Max listings")] = 20,
+    show: Annotated[int, typer.Option(help="Print this many postings as JSON")] = 2,
+) -> None:
+    """Run one unit without publishing anywhere, and print what would be published."""
+    registry = default_registry()
+    if target.startswith(("http://", "https://")):
+        unit = WorkUnit.board(
+            "try", source if source != "auto" else registry.for_board(target).name, target
+        )
+    else:
+        unit = WorkUnit.search("try", source, target, location)
+    cfg = Config.parse({"limits": {"max_listings": limit, "max_details": limit}})
+    sink = MemorySink()
+
+    async def go() -> list:  # type: ignore[type-arg]
+        worker = Worker(cfg, storage=_NoIndex(), sink=sink)
+        try:
+            return await worker.run_units([unit])
+        finally:
+            await worker.aclose()
+
+    runs = asyncio.run(go())
+    _print_runs(runs)
+    for record in sink.records("jobs.posting@v1")[:show]:
+        typer.echo(json.dumps(record, indent=2, ensure_ascii=False, default=str))
+
+
+class _NoIndex:
+    """Storage stand-in for `try`: no key index, nothing known."""
+
+    def get(self, key: str) -> bytes:
+        raise StorageError(f"no {key} in a dry run")
+
+    def exists(self, key: str) -> bool:
+        return False
+
+
+def run_cli() -> None:
+    try:
+        app()
+    except TrawlError as exc:
+        typer.secho(f"error: {exc}", fg=typer.colors.RED, err=True)
+        raise SystemExit(2) from exc
