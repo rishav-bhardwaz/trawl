@@ -1,0 +1,41 @@
+# Copy to trawl.yaml. Every key is optional except what you want scraped.
+# Full reference: src/trawl/config.py
+
+landing: file:///tmp/strata-landing        # s3://<bucket> in AWS; TRAWL_LANDING_URI overrides
+
+defaults:
+  posted_within_days: 7                    # boards: only recent postings
+
+limits:
+  max_listings: 500                        # per unit
+  max_details: 150                         # detail fetches per unit (new listings only)
+  detail_concurrency: 4
+  unit_concurrency: 4
+
+rate_limits:
+  default: {rate: 1.0, burst: 2}           # requests/second per host
+  hosts:
+    linkedin.com: {rate: 0.4, burst: 1}
+    naukri.com: {rate: 0.5, burst: 1}
+    indeed.com: {rate: 0.3, burst: 1}
+
+sources:
+  indeed: {domain: in.indeed.com, prefer_browser: true}
+  # naukri: {headers: {appid: "109", systemid: "Naukri"}}   # or via Secrets Manager
+
+searches:
+  - sources: [linkedin, naukri]
+    terms: [site engineer, quantity surveyor, planning engineer, BIM coordinator]
+    locations: [Pune, Mumbai, Bengaluru]
+
+boards:
+  # The source is detected from the URL; careers pages that embed an ATS are delegated to it.
+  - url: https://boards.greenhouse.io/example
+    employer: Example Infra
+  - url: https://jobs.lever.co/example
+  - url: https://www.example.com/careers
+    employer: Example Builders
+
+skills:
+  Tekla: [tekla structures]
+  Aconex: []
