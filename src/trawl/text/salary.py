@@ -81,10 +81,10 @@ def parse_salary(text: str | None, default_currency: str | None = None) -> Salar
     amounts = amounts[:2]
     units = [unit for _, unit in amounts if unit]
     shared = units[-1] if units else None
-    values = [
-        value * _MULTIPLIERS[unit or shared] if (unit or shared) else value
-        for value, unit in amounts
-    ]
+    values: list[float] = []
+    for value, unit in amounts:
+        scale = unit or shared
+        values.append(value * _MULTIPLIERS[scale] if scale else value)
 
     currency = next((code for pattern, code in _CURRENCIES if pattern.search(lowered)), None)
     indian = shared in _INDIAN_UNITS

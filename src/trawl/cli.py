@@ -5,12 +5,13 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import tempfile
 from pathlib import Path
 from typing import Annotated
 
 import typer
-from strata.errors import StorageError
 from strata.sdk import MemorySink
+from strata.storage.local import LocalStorage
 
 from trawl.config import Config
 from trawl.domain.units import WorkUnit
@@ -124,26 +125,17 @@ def try_cmd(
     sink = MemorySink()
 
     async def go() -> list:  # type: ignore[type-arg]
-        worker = Worker(cfg, storage=_NoIndex(), sink=sink)
-        try:
-            return await worker.run_units([unit])
-        finally:
-            await worker.aclose()
+        with tempfile.TemporaryDirectory() as empty:  # no key index: nothing is known
+            worker = Worker(cfg, storage=LocalStorage(empty), sink=sink)
+            try:
+                return await worker.run_units([unit])
+            finally:
+                await worker.aclose()
 
     runs = asyncio.run(go())
     _print_runs(runs)
     for record in sink.records("jobs.posting@v1")[:show]:
         typer.echo(json.dumps(record, indent=2, ensure_ascii=False, default=str))
-
-
-class _NoIndex:
-    """Storage stand-in for `try`: no key index, nothing known."""
-
-    def get(self, key: str) -> bytes:
-        raise StorageError(f"no {key} in a dry run")
-
-    def exists(self, key: str) -> bool:
-        return False
 
 
 def run_cli() -> None:

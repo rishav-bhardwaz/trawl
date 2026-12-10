@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlsplit
 
-from trawl.domain.listing import Family, Listing, Salary
+from trawl.domain.listing import Family, Listing, Salary, WorkMode
 from trawl.domain.units import WorkUnit
 from trawl.errors import SourceBroken
 from trawl.sources.base import Page, Source, SourceContext, require
@@ -57,6 +57,7 @@ class Recruitee(Source):
             for loc in offer.get("locations") or []
         ] or [clean_inline(offer.get("location")) or ""]
         locations = tuple(dict.fromkeys(p for p in places if p))
+        mode: WorkMode | None
         if offer.get("remote"):
             mode = "remote"
         elif offer.get("hybrid"):
@@ -84,7 +85,7 @@ class Recruitee(Source):
             company=employer or clean_inline(offer.get("company_name")),
             locations=locations,
             country=(offer.get("country_code") or None),
-            work_mode=mode,  # type: ignore[arg-type]
+            work_mode=mode,
             employment_type=employment_type(
                 (offer.get("employment_type_code") or "")
                 .replace("fulltime", "full time")
