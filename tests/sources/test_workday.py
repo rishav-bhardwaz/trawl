@@ -65,6 +65,7 @@ async def test_detail(ctx):
     assert detailed.description == "Baseline and update the P6 programme."
     assert detailed.locations == ("Pune", "Nagpur")
     assert detailed.company == "Shapoorji Group"
+    assert detailed.country == "IN"
     assert detailed.employment_type == "full_time"
     assert detailed.apply_url.endswith("/apply")
     assert not detailed.needs_detail

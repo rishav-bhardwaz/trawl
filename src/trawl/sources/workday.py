@@ -23,6 +23,7 @@ from trawl.domain.listing import Family, Listing
 from trawl.domain.units import WorkUnit
 from trawl.errors import SourceBroken
 from trawl.sources.base import Page, Source, SourceContext, require
+from trawl.text.classify import country as country_code
 from trawl.text.classify import employment_type, split_locations, work_mode
 from trawl.text.dates import parse_posted
 from trawl.text.html import clean_inline, html_to_text
@@ -144,6 +145,8 @@ class Workday(Source):
             employment_type=employment_type(info.get("timeType")),
             work_mode=listing.work_mode or work_mode(*locations, info.get("remoteType")),
             apply_url=info.get("externalUrl"),
+            country=listing.country
+            or (country_code((country,)) if isinstance(country, str) else None),
             posted_at=parse_posted(info.get("startDate"), ctx.today) or listing.posted_at,
             attributes={**listing.attributes, "country": country},
         )
