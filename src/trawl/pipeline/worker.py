@@ -159,7 +159,10 @@ class Worker:
         return run
 
     async def run_units(
-        self, units: Sequence[WorkUnit], deadline: Deadline | None = None
+        self,
+        units: Sequence[WorkUnit],
+        deadline: Deadline | None = None,
+        on_done: Callable[[UnitRun], None] | None = None,
     ) -> list[UnitRun]:
         deadline = deadline or Deadline.never()
         executor = self.executor()
@@ -167,7 +170,10 @@ class Worker:
 
         async def guarded(unit: WorkUnit) -> UnitRun:
             async with semaphore:
-                return await self.run_unit(unit, deadline, executor)
+                run = await self.run_unit(unit, deadline, executor)
+            if on_done is not None:
+                on_done(run)
+            return run
 
         return list(await asyncio.gather(*(guarded(u) for u in units)))
 

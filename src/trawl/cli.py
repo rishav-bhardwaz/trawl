@@ -16,8 +16,9 @@ from strata.storage.local import LocalStorage
 from trawl.config import Config
 from trawl.domain.units import WorkUnit
 from trawl.errors import TrawlError
+from trawl.pipeline.deadline import Deadline
 from trawl.pipeline.planner import new_run_id, plan
-from trawl.pipeline.worker import Worker
+from trawl.pipeline.worker import UnitRun, Worker
 from trawl.sources.registry import default_registry
 
 app = typer.Typer(
@@ -61,17 +62,16 @@ def plan_cmd(config: ConfigOption = Path("trawl.yaml")) -> None:
         typer.echo(f"{unit.unit_id}  {unit.label}")
 
 
-def _print_runs(runs: list) -> None:  # type: ignore[type-arg]
-    for run in runs:
-        report = run.result.report if run.result else None
-        detail = (
-            f"found={report.found} new={report.new} known={report.known} details={report.details_fetched} "
-            f"requests={report.requests} stop={report.stop_reason.value if report.stop_reason else '-'}"
-            if report
-            else ""
-        )
-        reason = (report.blocked_reason or report.error_text or "") if report else run.error or ""
-        typer.echo(f"{run.status:<11} {run.unit.label:<60} {detail} {reason}".rstrip())
+def _print_run(run: UnitRun) -> None:
+    report = run.result.report if run.result else None
+    detail = (
+        f"found={report.found} new={report.new} known={report.known} details={report.details_fetched} "
+        f"requests={report.requests} stop={report.stop_reason.value if report.stop_reason else '-'}"
+        if report
+        else ""
+    )
+    reason = (report.blocked_reason or report.error_text or "") if report else run.error or ""
+    typer.echo(f"{run.status:<11} {run.unit.label:<60} {detail} {reason}".rstrip())
 
 
 @app.command()
@@ -83,8 +83,14 @@ def run(
     landing: Annotated[
         str | None, typer.Option(envvar="TRAWL_LANDING_URI", help="Override the landing zone")
     ] = None,
+    timeout: Annotated[
+        float, typer.Option(help="Seconds for the whole run; units stop cleanly and still report")
+    ] = 900,
 ) -> None:
-    """Plan and run every unit locally, publishing to the landing zone."""
+    """Plan and run every unit locally, publishing to the landing zone.
+
+    Each unit prints a line as it finishes.
+    """
     cfg = Config.load(config)
     if landing:
         cfg = cfg.model_copy(update={"landing": landing})
@@ -95,12 +101,12 @@ def run(
     async def go() -> list:  # type: ignore[type-arg]
         worker = Worker(cfg)
         try:
-            return await worker.run_units(units)
+            return await worker.run_units(units, Deadline.after(timeout), on_done=_print_run)
         finally:
             await worker.aclose()
 
+    typer.echo(f"running {len(units)} units (timeout {timeout:.0f}s)", err=True)
     runs = asyncio.run(go())
-    _print_runs(runs)
     if any(not r.delivered for r in runs):
         raise typer.Exit(1)
 
@@ -128,12 +134,11 @@ def try_cmd(
         with tempfile.TemporaryDirectory() as empty:  # no key index: nothing is known
             worker = Worker(cfg, storage=LocalStorage(empty), sink=sink)
             try:
-                return await worker.run_units([unit])
+                return await worker.run_units([unit], Deadline.after(300), on_done=_print_run)
             finally:
                 await worker.aclose()
 
-    runs = asyncio.run(go())
-    _print_runs(runs)
+    asyncio.run(go())
     for record in sink.records("jobs.posting@v1")[:show]:
         typer.echo(json.dumps(record, indent=2, ensure_ascii=False, default=str))
 

@@ -32,7 +32,7 @@ def test_run_publishes_to_the_landing_zone(tmp_path):
     landing = tmp_path / "landing"
     result = runner.invoke(app, ["run", "-c", str(config), "--landing", landing.as_uri()])
     assert result.exit_code == 0, result.output
-    assert result.output.startswith("SUCCESS")
+    assert "\nSUCCESS " in result.output
     keys = LocalStorage(landing).list("landing/")
     assert {k.split("/")[1] for k in keys} == {"jobs.posting", "ops.unit_outcome"}
 
@@ -46,3 +46,15 @@ def test_try_is_a_dry_run(tmp_path):
     assert result.exit_code == 0, result.output
     assert '"title": "Senior Planning Engineer"' in result.output
     assert '"skills": [\n    "Primavera P6"' in result.output
+
+
+@respx.mock
+def test_run_stops_at_its_timeout_and_still_reports(tmp_path):
+    config = tmp_path / "trawl.yaml"
+    config.write_text("boards: [{url: 'https://boards.greenhouse.io/acmeinfra'}]\n")
+    result = runner.invoke(
+        app, ["run", "-c", str(config), "--landing", (tmp_path / "l").as_uri(), "--timeout", "0"]
+    )
+    assert result.exit_code == 0, result.output
+    assert "EMPTY" in result.output
+    assert "stop=deadline" in result.output
