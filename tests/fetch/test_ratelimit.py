@@ -53,3 +53,14 @@ async def test_penalty_slows_and_recovers(clock):
 def test_invalid_policy():
     with pytest.raises(ValueError, match="positive"):
         HostPolicy(rate=0)
+
+
+async def test_a_burst_of_429s_escalates_once(clock):
+    limiter = RateLimiter(HostPolicy(rate=0.4, burst=1), clock=clock, sleep=clock.sleep)
+    await limiter.acquire("linkedin.com")
+    for _ in range(6):  # retries and concurrent detail fetches, all within a second
+        limiter.penalize("linkedin.com")
+    assert await limiter.acquire("linkedin.com") == pytest.approx(5.0)  # 0.2/s, not 0.025/s
+    clock.now += 10
+    limiter.penalize("linkedin.com")  # a later, separate signal does escalate
+    assert await limiter.acquire("linkedin.com") == pytest.approx(10.0)

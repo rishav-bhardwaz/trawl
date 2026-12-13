@@ -33,6 +33,7 @@ class _Bucket:
     updated: float
     slowdown: float = 1.0
     slowed_until: float = 0.0
+    escalated_at: float = float("-inf")
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def rate(self, now: float) -> float:
@@ -43,6 +44,9 @@ class _Bucket:
 
 class RateLimiter:
     MAX_SLOWDOWN = 16.0
+    ESCALATE_EVERY = 5.0
+    """429s closer together than this are one signal: retries and concurrent
+    detail fetches all hit the wall at once, and must not halve the rate each."""
 
     def __init__(
         self,
@@ -93,6 +97,11 @@ class RateLimiter:
 
     def penalize(self, host: str, cooldown: float = 60.0) -> None:
         bucket = self._bucket(host)
-        bucket.slowdown = min(self.MAX_SLOWDOWN, bucket.slowdown * 2)
-        bucket.slowed_until = self._clock() + cooldown
+        now = self._clock()
+        if now - bucket.escalated_at >= self.ESCALATE_EVERY:
+            bucket.rate(now)  # lets an expired slowdown reset before escalating
+            bucket.slowdown = min(self.MAX_SLOWDOWN, bucket.slowdown * 2)
+            bucket.escalated_at = now
+        bucket.slowed_until = now + cooldown
         bucket.tokens = min(bucket.tokens, 0.0)
+        bucket.updated = now  # refill restarts at the 429, not at the last request
