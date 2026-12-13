@@ -8,7 +8,7 @@ license = { text = "MIT" }
 authors = [{ name = "Rishav Bhardwaz" }]
 dependencies = [
     "strata[s3]",
-    "httpx>=0.27",
+    "httpx[brotli]>=0.27",  # we advertise br like a browser, so we must decode it
     "selectolax>=1.0",
     "pydantic>=2.8",
     "pyyaml>=6",

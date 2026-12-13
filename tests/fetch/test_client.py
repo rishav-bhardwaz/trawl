@@ -118,3 +118,25 @@ async def test_post_json(fetcher):
     assert (
         route.calls[0].request.content == b'{"q":"x"}' or b'"q"' in route.calls[0].request.content
     )
+
+
+@respx.mock
+async def test_every_advertised_encoding_is_decodable(fetcher):
+    """Lever and Ashby answer with brotli when asked; an undecodable body looked like broken JSON."""
+    import brotli
+
+    request = None
+
+    def answer(req):
+        nonlocal request
+        request = req
+        body = brotli.compress(b'{"jobs": ["ok"]}')
+        return httpx.Response(
+            200,
+            content=body,
+            headers={"Content-Encoding": "br", "Content-Type": "application/json"},
+        )
+
+    respx.get(URL).mock(side_effect=answer)
+    assert await fetcher.get_json(URL) == {"jobs": ["ok"]}
+    assert "br" in request.headers["Accept-Encoding"]
