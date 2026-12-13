@@ -36,3 +36,8 @@ def test_clean_inline():
 
 def test_list_items_are_not_separated_by_blank_lines():
     assert html_to_text("<ul><li>a</li><li>b</li></ul>") == "- a\n- b"
+
+
+def test_button_labels_are_not_content():
+    markup = '<div><p>Pour slabs.</p><button class="show-more-less-html__button">Show more</button></div>'
+    assert html_to_text(markup) == "Pour slabs."

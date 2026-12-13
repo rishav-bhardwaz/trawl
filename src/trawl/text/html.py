@@ -37,7 +37,7 @@ def html_to_text(markup: str | None) -> str | None:
     markup = _LIST_ITEM.sub("\n- ", markup)
     markup = _BLOCK_END.sub("\n", markup)
     tree = HTMLParser(f"<body>{markup}</body>")
-    for node in tree.css("script, style, noscript"):
+    for node in tree.css("script, style, noscript, button"):  # "Show more" toggles are not content
         node.decompose()
     body = tree.body
     text = body.text(separator="") if body is not None else ""
