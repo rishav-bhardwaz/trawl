@@ -15,20 +15,28 @@ class Teamtailor(Source):
     family = Family.ATS
     kinds = frozenset({UnitKind.BOARD})
 
-    def handles(self, url: str) -> bool:                 # routes board URLs here
+    def handles(self, url: str) -> bool:  # routes board URLs here
         return ".teamtailor.com" in url
 
     async def page(self, unit: WorkUnit, cursor: str | None, ctx: SourceContext) -> Page:
         page_no = int(cursor or 1)
-        data = await ctx.fetcher.get_json(f"{require(unit, 'url')}/jobs.json", params={"page": page_no})
+        data = await ctx.fetcher.get_json(
+            f"{require(unit, 'url')}/jobs.json", params={"page": page_no}
+        )
         listings = tuple(
-            Listing(source=self.name, family=self.family, external_id=str(job["id"]),
-                    url=job["url"], title=job["title"], detail_ref=job["url"])
+            Listing(
+                source=self.name,
+                family=self.family,
+                external_id=str(job["id"]),
+                url=job["url"],
+                title=job["title"],
+                detail_ref=job["url"],
+            )
             for job in data["jobs"]
         )
         return Page(listings=listings, next_cursor=str(page_no + 1) if data.get("next") else None)
 
-    async def detail(self, listing: Listing, ctx: SourceContext) -> Listing:   # optional
+    async def detail(self, listing: Listing, ctx: SourceContext) -> Listing:  # optional
         html = (await ctx.pages.page(listing.detail_ref)).text
         return listing.with_detail(description=...)
 ```
