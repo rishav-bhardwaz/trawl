@@ -47,7 +47,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-strata = { git = "https://github.com/rishav-bhardwaz/strata", tag = "v0.1.1" }
+strata = { git = "https://github.com/rishav-bhardwaz/strata", tag = "v0.1.2" }
 
 [build-system]
 requires = ["hatchling"]

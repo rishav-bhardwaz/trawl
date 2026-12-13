@@ -15,4 +15,4 @@ First release.
 - Runtime: plan and work Lambdas, per-family SQS queues with partial batch
   failures, Secrets Manager source settings, `trawl` CLI with a dry-run `try`.
 - Infra: Terraform worker fleet with DLQ alarms and a disabled-by-default schedule.
-- Requires strata 0.1.1.
+- Requires strata 0.1.2.

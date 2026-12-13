@@ -1100,8 +1100,8 @@ wheels = [
 
 [[package]]
 name = "strata"
-version = "0.1.1"
-source = { git = "https://github.com/rishav-bhardwaz/strata?tag=v0.1.1#79deba7c332a0db52619b19873c023055f8b45d3" }
+version = "0.1.2"
+source = { git = "https://github.com/rishav-bhardwaz/strata?tag=v0.1.2#ca673704a4bfc6a822a1ee111d266d327d830a97" }
 dependencies = [
     { name = "pydantic" },
     { name = "typer" },
@@ -1151,7 +1151,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "selectolax", specifier = ">=1.0" },
-    { name = "strata", extras = ["s3"], git = "https://github.com/rishav-bhardwaz/strata?tag=v0.1.1" },
+    { name = "strata", extras = ["s3"], git = "https://github.com/rishav-bhardwaz/strata?tag=v0.1.2" },
     { name = "typer", specifier = ">=0.12" },
 ]
 provides-extras = ["browser"]
@@ -1163,7 +1163,7 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=0.24" },
     { name = "respx", specifier = ">=0.21" },
     { name = "ruff", specifier = ">=0.6" },
-    { name = "strata", extras = ["duckdb"], git = "https://github.com/rishav-bhardwaz/strata?tag=v0.1.1" },
+    { name = "strata", extras = ["duckdb"], git = "https://github.com/rishav-bhardwaz/strata?tag=v0.1.2" },
     { name = "types-pyyaml" },
 ]
 
