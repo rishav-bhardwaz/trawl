@@ -49,14 +49,39 @@ Board URLs are routed automatically: `trawl detect https://jobs.lever.co/acme` p
 
 ```bash
 uv sync --all-extras                 # needs read access to the private strata repo
-cp trawl.example.yaml trawl.yaml
-uv run trawl sources
-uv run trawl try auto https://boards.greenhouse.io/<board>      # dry run, prints records
-uv run trawl try linkedin "site engineer" -l Pune
-uv run trawl run -c trawl.yaml --landing file://$PWD/.landing    # publish locally
+uv run trawl sources                 # installed source plugins
+uv run trawl detect https://jobs.lever.co/<company>                # which source handles a URL
+
+# Dry runs: scrape one unit, publish nothing, print what would be published.
+uv run trawl try auto https://boards.greenhouse.io/<board> --limit 5
+uv run trawl try linkedin "site engineer" -l Pune --limit 5
+
+# A real run into a local landing zone.
+cp trawl.example.yaml trawl.yaml     # then edit: the example boards are placeholders,
+                                     # and its searches expand to 24 units
+uv run trawl plan -c trawl.yaml      # the units a run would contain
+uv run trawl run -c trawl.yaml --landing file://$PWD/.landing --timeout 600
 ```
 
-Then from the strata checkout: `uv run strata sync -w duckdb:///$PWD/wh.duckdb -l file://<trawl>/.landing`.
+`run` prints one line per unit as it finishes - status, counts, stop reason
+and, for blocked or failed units, why. A unit that is `BLOCKED` or `FAILED` is
+still a successful *delivery*: its outcome is in the landing zone for the
+warehouse to see. The command exits non-zero only if an outcome could not be
+written.
+
+Load the result from a strata checkout:
+
+```bash
+uv run strata sync -w duckdb:///$PWD/wh.duckdb -l file://<trawl>/.landing
+```
+
+**Where you run it matters.** ATS APIs (Greenhouse, Lever, Ashby, Workday...)
+are public and answer anywhere. Job boards judge the client: from a cloud or
+datacenter IP, Naukri typically answers with a recaptcha demand (reported as
+`BLOCKED`) and LinkedIn starts rate limiting after a few runs (`BLOCKED`, HTTP
+429/999). Keep board rates low (`rate_limits.hosts`), run boards from the
+`board` worker with the browser enabled, and supply fresh Naukri client
+headers through `sources.naukri.headers` if needed.
 
 `make check` runs ruff, mypy --strict and ~260 tests. `make e2e` runs two
 scrapes (sites mocked) through strata's real loader, index and reconciliation
