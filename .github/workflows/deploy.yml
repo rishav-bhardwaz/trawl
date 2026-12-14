@@ -1,0 +1,101 @@
+name: deploy
+
+# Deploys the dev environment: builds the planner and worker Lambda image (arm64),
+# pushes it to ECR and applies infra/terraform/envs/dev. Runs on a version tag
+# (git tag v0.2.0 && git push origin v0.2.0), or by hand from the Actions tab.
+#
+# The deploy job is skipped until these repository variables are set
+# (Settings -> Secrets and variables -> Actions -> Variables):
+#   AWS_DEPLOY_ROLE_ARN  IAM role GitHub assumes through OIDC
+#   TF_STATE_BUCKET      S3 bucket for Terraform state; strata's state must be in it
+#                        too (deploy strata first: trawl reads its landing bucket)
+#   AWS_REGION           optional, default ap-south-1
+#   TFVARS               optional, extra tfvars, e.g. schedule_enabled = true
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    if: vars.AWS_DEPLOY_ROLE_ARN != '' && vars.TF_STATE_BUCKET != ''
+    # The Lambda runs on arm64: build the image natively.
+    runs-on: ubuntu-24.04-arm
+    # Add required reviewers to the "dev" environment to approve each deploy.
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      TF_VAR_region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      TF_VAR_strata_state_bucket: ${{ vars.TF_STATE_BUCKET }}
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+    defaults:
+      run:
+        working-directory: infra/terraform/envs/dev
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+
+      - name: terraform init (state in S3)
+        env:
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          TFVARS: ${{ vars.TFVARS }}
+        run: |
+          # versions.tf leaves the backend commented out so a local init needs
+          # no AWS account; the deploy adds it here.
+          printf 'terraform {\n  backend "s3" {}\n}\n' > ci_backend.tf
+          printf '%s\n' "$TFVARS" > ci.auto.tfvars
+          terraform init \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
+            -backend-config="key=trawl/dev.tfstate" \
+            -backend-config="region=$AWS_REGION" \
+            -backend-config="use_lockfile=true"
+
+      - name: ECR repository (the first deploy creates it)
+        run: terraform apply -auto-approve -target=aws_ecr_repository.trawl
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: build and push the image
+        id: image
+        working-directory: .
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then tag="$GITHUB_REF_NAME"; else tag="sha-${GITHUB_SHA::12}"; fi
+          image="$REGISTRY/trawl-dev:$tag"
+          # Tags are immutable in ECR: a re-run deploys the image already pushed.
+          if docker manifest inspect "$image" >/dev/null 2>&1; then
+            echo "$image is already in ECR"
+          else
+            # Lambda rejects multi-manifest images: no provenance or SBOM attestations.
+            docker build --platform linux/arm64 --provenance=false --sbom=false -t "$image" .
+            docker push "$image"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: terraform apply
+        run: terraform apply -auto-approve -var "image_tag=${{ steps.image.outputs.tag }}"
