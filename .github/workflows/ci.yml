@@ -9,12 +9,10 @@ jobs:
   python:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v3
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
         with:
           python-version: "3.12"
-      # strata is a private git dependency
-      - run: git config --global url."https://x-access-token:${{ secrets.STRATA_READ_TOKEN }}@github.com/".insteadOf "https://github.com/"
       - run: uv sync
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -24,8 +22,8 @@ jobs:
   terraform:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
       - run: terraform fmt -check -recursive infra/terraform
       - run: terraform init -backend=false && terraform validate
         working-directory: infra/terraform/envs/dev

@@ -48,7 +48,7 @@ Board URLs are routed automatically: `trawl detect https://jobs.lever.co/acme` p
 ## Quick start
 
 ```bash
-uv sync --all-extras                 # needs read access to the private strata repo
+uv sync --all-extras
 uv run trawl sources                 # installed source plugins
 uv run trawl detect https://jobs.lever.co/<company>                # which source handles a URL
 
